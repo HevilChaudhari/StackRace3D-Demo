@@ -89,6 +89,7 @@ public class AttechBodyWithPlayer : MonoBehaviour
                     OnAttach?.Invoke();
                     hitObjectsThisFrame.Add(hitObject);
                     GameManager.Instance.numberOfBlocksAttech++;
+                    VFXManager.Instance.PlayStackBurst(hitObject.transform.position);
                     hit.collider.transform.parent = player.transform;
                     hit.collider.transform.localPosition = new Vector3(0f, posSetter, 0f);
                     transform.localPosition = new Vector3(0f, posSetter, 0f);

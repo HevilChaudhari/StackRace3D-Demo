@@ -6,9 +6,38 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/Scenes/MainMenu.unity
+    guid: 19224f3b663db3b4ab8a95a81faf403a
+  - enabled: 1
     path: Assets/Scenes/LVL01.unity
     guid: 747469af89abd414fbfa93435e58c8ea
   - enabled: 1
     path: Assets/Scenes/LVL02.unity
     guid: 75dd94bd3e1af4bb989a41ecea97ff10
-  m_configObjects: {}
+  - enabled: 1
+    path: Assets/Scenes/LVL03.unity
+    guid: 1a96dea3695102b48abce94b00cce326
+  - enabled: 1
+    path: Assets/Scenes/LVL04.unity
+    guid: 513695c78a323db4291c97ac2ab626b5
+  - enabled: 1
+    path: Assets/Scenes/LVL05.unity
+    guid: e970f453557e3cd42b4535e7a5286ab9
+  - enabled: 1
+    path: Assets/Scenes/LVL06.unity
+    guid: 75ad6d983181cd240a0609240855eadb
+  - enabled: 1
+    path: Assets/Scenes/LVL07.unity
+    guid: f9b61c64931dd284384abb6f3335b541
+  - enabled: 1
+    path: Assets/Scenes/LVL08.unity
+    guid: 49fdcf6aa4a8c164a969920d7c70eea2
+  - enabled: 1
+    path: Assets/Scenes/LVL09.unity
+    guid: 958ce75eccf7df84bbfc63126af18998
+  - enabled: 1
+    path: Assets/Scenes/LVL10.unity
+    guid: 71cbf41b5102b3945a63db7644b985a5
+  m_configObjects:
+    com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f, type: 2}
+  m_UseUCBPForAssetBundles: 0

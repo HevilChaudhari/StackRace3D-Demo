@@ -2,25 +2,27 @@ using UnityEngine;
 
 public class GroundRayCastHit : MonoBehaviour
 {
-    public LayerMask layerMask; // Layer mask to filter which objects to check for intersection
-    public float distance = 0.001f; // Distance along the Y-axis to perform the box cast
-    private Vector3 boxSize; // Size of the box cast
+    public LayerMask layerMask;
+    public float distance = 0.001f;
+
+    private Vector3 halfBoxSize;
     private float posSetter;
     private bool isBonusLevelTrigger = false;
+    private int finishLineLayer;
+    private readonly RaycastHit[] hitBuffer = new RaycastHit[8];
 
-    void Start()
+    private void Start()
     {
-
         posSetter = transform.localPosition.y;
-        // Get the size of the plane in the Y-axis
-        BoxCollider boxCollider = GetComponent<BoxCollider>();
-        if (boxCollider != null)
+        finishLineLayer = LayerMask.NameToLayer("FinishLine");
+
+        if (TryGetComponent(out BoxCollider boxCollider))
         {
-            boxSize = boxCollider.size;
+            halfBoxSize = boxCollider.size * 0.5f;
         }
         else
         {
-            Debug.LogWarning("Renderer component not found on the object.");
+            Debug.LogWarning("BoxCollider component not found on the object.");
         }
     }
 
@@ -32,56 +34,45 @@ public class GroundRayCastHit : MonoBehaviour
 
     private void BodyBehaviour_OnBodyDeteched()
     {
-        posSetter += 1;
+        posSetter += 1f;
         transform.localPosition = new Vector3(0f, posSetter, 0f);
     }
 
     private void AttechBodyWithPlayer_OnAttach()
     {
-        posSetter += -1;
+        posSetter -= 1f;
         transform.localPosition = new Vector3(0f, posSetter, 0f);
     }
 
-    void Update()
+    private void Update()
     {
-        // Perform the box cast
-
         GroundCheck();
     }
 
     private void GroundCheck()
     {
-        RaycastHit[] hits = Physics.BoxCastAll(transform.position, boxSize / 2f, Vector3.down, Quaternion.identity, distance, layerMask);
-        GridMovement.instance.isGrounded = false;
-        // Output the results
-        if (hits.Length > 0)
+        if (GridMovement.instance == null) return;
+
+        int hitCount = Physics.BoxCastNonAlloc(transform.position, halfBoxSize, Vector3.down, hitBuffer, Quaternion.identity, distance, layerMask);
+        GridMovement.instance.isGrounded = hitCount > 0;
+
+        if (!isBonusLevelTrigger)
         {
-            foreach (RaycastHit hit in hits)
+            for (int i = 0; i < hitCount; i++)
             {
-
-                Collider hitCollider = hit.collider;
-                GameObject hitObject = hitCollider.gameObject;
-                GridMovement.instance.isGrounded = true;
-                Debug.Log(GridMovement.instance.isGrounded);
-
-                if (hitObject.layer == LayerMask.NameToLayer("FinishLine") && !isBonusLevelTrigger)
+                if (hitBuffer[i].collider.gameObject.layer == finishLineLayer)
                 {
                     isBonusLevelTrigger = true;
                     GameManager.Instance.UpdateGameState(GameState.bonus);
+                    break;
                 }
-
-
-
             }
         }
     }
 
     private void OnDisable()
     {
-
         AttechBodyWithPlayer.OnAttach -= AttechBodyWithPlayer_OnAttach;
         BodyBehaviour.OnBodyDeteched -= BodyBehaviour_OnBodyDeteched;
     }
-
-
 }

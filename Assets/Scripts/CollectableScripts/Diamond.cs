@@ -1,50 +1,47 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 public class Diamond : MonoBehaviour
 {
-
-    //--------------------------------------------------------------------------------------------------------------------------------------------//
-    //--------------------------------------------------------------------------------------------------------------------------------------------//
-
     public bool scoremode = false;
-    private bool ScoreAdded = false;
+    private bool scoreAdded = false;
+    private int playerLayer;
+    private int bodyLayer;
 
-    //--------------------------------------------------------------------------------------------------------------------------------------------//
-    //--------------------------------------------------------------------------------------------------------------------------------------------//
-
-    void Update()
+    private void Awake()
     {
-        if (scoremode)
+        playerLayer = LayerMask.NameToLayer("Player");
+        bodyLayer = LayerMask.NameToLayer("Body");
+    }
+
+    private void Update()
+    {
+        if (!scoremode) return;
+
+        if (GridMovement.instance != null && GridMovement.instance.diamondNextPos != null)
         {
             transform.position = Vector3.MoveTowards(transform.position, GridMovement.instance.diamondNextPos.position, Time.deltaTime * 10f);
-            transform.localScale = Vector3.Lerp(transform.localScale, Vector3.zero, Time.deltaTime * 1.99f);
-
         }
-        if (transform.localScale == Vector3.zero)
+
+        transform.localScale = Vector3.Lerp(transform.localScale, Vector3.zero, Time.deltaTime * 1.99f);
+
+        if (transform.localScale.sqrMagnitude < 0.001f)
         {
             Destroy(gameObject);
         }
     }
 
-    //--------------------------------------------------------------------------------------------------------------------------------------------//
-    //--------------------------------------------------------------------------------------------------------------------------------------------//
-
     private void OnTriggerEnter(Collider other)
     {
-        if(other.gameObject.layer == LayerMask.NameToLayer("Player") || other.gameObject.layer == LayerMask.NameToLayer("Body"))
+        int layer = other.gameObject.layer;
+        if (layer == playerLayer || layer == bodyLayer)
         {
-            if (!ScoreAdded)
+            if (!scoreAdded)
             {
-                ScoreAdded = true;
+                scoreAdded = true;
                 GameManager.Instance.UpdateScoreState(AddScore.addScore);
+                VFXManager.Instance.PlayDiamondBurst(transform.position);
             }
             scoremode = true;
         }
     }
-
-    //--------------------------------------------------------------------------------------------------------------------------------------------//
-    //--------------------------------------------------------------------------------------------------------------------------------------------//
-
 }
